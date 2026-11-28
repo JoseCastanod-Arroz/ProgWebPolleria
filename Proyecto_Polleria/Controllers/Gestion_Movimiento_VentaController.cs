@@ -104,6 +104,55 @@ namespace Proyecto_Polleria.Controllers
             List<Servicio> historial = servicioService.GetHistorialServicios();
             return View(historial);
         }
+
+        // Reporte reutilizable: usa la misma fuente de datos que Consultar_Servicios.
+        [HttpGet]
+        public IActionResult Reporte()
+        {
+            List<Servicio> historial = servicioService.GetHistorialServicios();
+
+            var cfg = new ReporteConfig
+            {
+                Titulo = "Reporte de Ventas / Servicios",
+                FechaCampo = "hora_ingreso",
+                Columnas = new()
+                {
+                    new("id", "ID"),
+                    new("mesa", "Mesa"),
+                    new("id_cliente", "Cliente (CC)"),
+                    new("agente", "Agente"),
+                    new("hora_ingreso", "Hora ingreso"),
+                    new("hora_salida", "Hora salida"),
+                    new("duracion_min", "Duración (min)")
+                },
+                Agrupaciones = new()
+                {
+                    new("mesa", "Mesa"),
+                    new("agente", "Agente de servicio"),
+                    new("tipo_servicio", "Tipo de servicio")
+                },
+                Numericos = new()
+                {
+                    new("duracion_min", "Duración (min)")
+                }
+            };
+
+            cfg.Data = historial.Select(s => new Dictionary<string, object?>
+            {
+                ["id"] = s.id,
+                ["mesa"] = "Mesa " + s.id_mesa,
+                ["id_cliente"] = s.id_cliente,
+                ["agente"] = s.id_agenteservicio,
+                ["tipo_servicio"] = "Tipo " + s.id_tipo_servicio,
+                ["hora_ingreso"] = s.hora_ingreso.ToString("yyyy-MM-dd HH:mm"),
+                ["hora_salida"] = s.hora_salida.HasValue ? s.hora_salida.Value.ToString("yyyy-MM-dd HH:mm") : "",
+                ["duracion_min"] = s.hora_salida.HasValue
+                    ? Math.Round((s.hora_salida.Value - s.hora_ingreso).TotalMinutes, 1)
+                    : 0
+            }).ToList();
+
+            return View(cfg);
+        }
         [HttpGet]
         public IActionResult DetallePedido(int idServicio)
         {

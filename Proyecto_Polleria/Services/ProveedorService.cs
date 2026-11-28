@@ -27,6 +27,12 @@ namespace Proyecto_Polleria.Services
             return repository.GetAll();
         }
 
+        // Compras por proveedor (solo lectura), para el reporte.
+        public List<Proyecto_Polleria.Models.temp.CompraProveedorTemp> GetComprasPorProveedor()
+        {
+            return repository.GetComprasPorProveedor();
+        }
+
         public Proveedor GetById(string nit)
         {
             return repository.GetById(nit);

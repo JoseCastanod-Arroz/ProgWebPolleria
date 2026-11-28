@@ -60,6 +60,48 @@ namespace Proyecto_Polleria.Controllers
             return View(lista);
         }
 
+        // Reporte reutilizable: usa la misma fuente de datos que Consultar.
+        public IActionResult Reporte()
+        {
+            var lista = _service2.GetAll();
+
+            var cfg = new ReporteConfig
+            {
+                Titulo = "Reporte de Compras",
+                FechaCampo = null,
+                Columnas = new()
+                {
+                    new("id", "ID"),
+                    new("id_proveedor", "Proveedor"),
+                    new("descripcion", "Descripción"),
+                    new("metodo_pago", "Método de pago")
+                },
+                Agrupaciones = new()
+                {
+                    new("metodo_pago", "Método de pago"),
+                    new("id_proveedor", "Proveedor")
+                },
+                Numericos = new()
+            };
+
+            cfg.Data = lista.Select(c => new Dictionary<string, object?>
+            {
+                ["id"] = c.id,
+                ["id_proveedor"] = c.id_proveedor,
+                ["descripcion"] = c.descripcion,
+                ["metodo_pago"] = c.id_metodo_pago switch
+                {
+                    1 => "Efectivo",
+                    2 => "Tarjeta débito",
+                    3 => "Tarjeta crédito",
+                    4 => "Transferencia",
+                    _ => c.id_metodo_pago.ToString()
+                }
+            }).ToList();
+
+            return View(cfg);
+        }
+
         public IActionResult DetallePedidos(int id)
         {
             var pedidos = _service1.GetByIdCompra(id);

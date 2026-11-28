@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Proyecto_Polleria.Models;
+using Proyecto_Polleria.Models.temp;
 using Proyecto_Polleria.Services;
 
 namespace Proyecto_Polleria.Controllers
@@ -21,6 +22,53 @@ namespace Proyecto_Polleria.Controllers
         {
             List<Trabajador> traba=_service.GetAllTrabajadors();
             return View(traba);
+        }
+
+        // Reporte reutilizable: usa la misma fuente de datos que Consultar.
+        public IActionResult Reporte()
+        {
+            List<Trabajador> trabajadores = _service.GetAllTrabajadors();
+
+            var cfg = new ReporteConfig
+            {
+                Titulo = "Reporte de Trabajadores",
+                FechaCampo = null,
+                Columnas = new()
+                {
+                    new("cc", "Cédula"),
+                    new("nombre", "Nombre"),
+                    new("telefono", "Teléfono"),
+                    new("direccion", "Dirección"),
+                    new("rol_desc", "Rol"),
+                    new("salario", "Salario")
+                },
+                Agrupaciones = new()
+                {
+                    new("rol_desc", "Rol")
+                },
+                Numericos = new()
+                {
+                    new("salario", "Salario")
+                }
+            };
+
+            cfg.Data = trabajadores.Select(t => new Dictionary<string, object?>
+            {
+                ["cc"] = t.cc,
+                ["nombre"] = t.nombre,
+                ["telefono"] = t.telefono,
+                ["direccion"] = t.direccion,
+                ["rol_desc"] = t.rol switch
+                {
+                    1 => "Mesero",
+                    2 => "Domiciliario",
+                    3 => "Cocinero",
+                    _ => "No asignado"
+                },
+                ["salario"] = t.salario
+            }).ToList();
+
+            return View(cfg);
         }
         [HttpGet]
         public IActionResult Actualizar(string? cc_buscar)

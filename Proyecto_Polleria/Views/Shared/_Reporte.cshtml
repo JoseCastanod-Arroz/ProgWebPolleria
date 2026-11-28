@@ -1,0 +1,110 @@
+@model Proyecto_Polleria.Models.temp.ReporteConfig
+@using System.Text.Json
+@{
+    var tieneNumericos = Model.Numericos != null && Model.Numericos.Any();
+}
+
+<div class="col-md-10">
+    <fieldset>
+        <legend>@Model.Titulo</legend>
+        <hr />
+
+        <div class="row g-2 align-items-end mb-3">
+            @if (Model.FiltroTextoCampo != null)
+            {
+                <div class="col-auto">
+                    <label class="form-label mb-0" for="f_texto">@Model.FiltroTextoLabel</label>
+                    <input type="text" id="f_texto" class="form-control form-control-sm" placeholder="Escriba y vea resultados" />
+                </div>
+            }
+            @if (Model.FechaCampo != null)
+            {
+                <div class="col-auto">
+                    <label class="form-label mb-0" for="f_inicio">Fecha inicio</label>
+                    <input type="date" id="f_inicio" class="form-control form-control-sm" />
+                </div>
+                <div class="col-auto">
+                    <label class="form-label mb-0" for="f_fin">Fecha fin</label>
+                    <input type="date" id="f_fin" class="form-control form-control-sm" />
+                </div>
+            }
+
+            <div class="col-auto">
+                <label class="form-label mb-0" for="f_grupo">Agrupar por</label>
+                <select id="f_grupo" class="form-select form-select-sm">
+                    @foreach (var a in Model.Agrupaciones)
+                    {
+                        <option value="@a.Key">@a.Label</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-auto">
+                <label class="form-label mb-0" for="f_metrica">Métrica</label>
+                <select id="f_metrica" class="form-select form-select-sm">
+                    <option value="conteo">Conteo</option>
+                    @if (tieneNumericos)
+                    {
+                        <option value="suma">Suma</option>
+                        <option value="promedio">Promedio</option>
+                    }
+                </select>
+            </div>
+
+            @if (tieneNumericos)
+            {
+                <div class="col-auto">
+                    <label class="form-label mb-0" for="f_numerico">Campo numérico</label>
+                    <select id="f_numerico" class="form-select form-select-sm">
+                        @foreach (var n in Model.Numericos)
+                        {
+                            <option value="@n.Key">@n.Label</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            <div class="col-auto">
+                <label class="form-label mb-0" for="f_tipo">Gráfica</label>
+                <select id="f_tipo" class="form-select form-select-sm">
+                    <option value="bar">Barras</option>
+                    <option value="line">Línea</option>
+                    <option value="pie">Torta</option>
+                </select>
+            </div>
+
+            <div class="col-auto">
+                <button type="button" id="f_aplicar" class="btn btn-sm btn-primary">Aplicar</button>
+            </div>
+            <div class="col-auto">
+                <button type="button" id="btnPdf" class="btn btn-sm btn-danger">Generar PDF</button>
+            </div>
+        </div>
+
+        <div style="background:#fff; padding:16px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.05); border:1px solid #e9ecef; margin-bottom:20px;">
+            <canvas id="reporteChart" height="110"></canvas>
+        </div>
+
+        <table class="table table-bordered table-striped">
+            <thead id="reporteTablaHead"></thead>
+            <tbody id="reporteTablaBody"></tbody>
+        </table>
+    </fieldset>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+    window.REPORTE_CONFIG = {
+        titulo: @Html.Raw(JsonSerializer.Serialize(Model.Titulo)),
+        data: @Html.Raw(JsonSerializer.Serialize(Model.Data)),
+        columnas: @Html.Raw(JsonSerializer.Serialize(Model.Columnas.Select(c => new { key = c.Key, label = c.Label }))),
+        fechaCampo: @Html.Raw(JsonSerializer.Serialize(Model.FechaCampo)),
+        filtroTextoCampo: @Html.Raw(JsonSerializer.Serialize(Model.FiltroTextoCampo)),
+        agrupaciones: @Html.Raw(JsonSerializer.Serialize(Model.Agrupaciones.Select(c => new { key = c.Key, label = c.Label }))),
+        numericos: @Html.Raw(JsonSerializer.Serialize(Model.Numericos.Select(c => new { key = c.Key, label = c.Label })))
+    };
+</script>
+<script src="~/js/reporte.js" asp-append-version="true"></script>

@@ -26,6 +26,12 @@ namespace Proyecto_Polleria.Services
         {
             return repository.GetAll();
         }
+
+        // Ventas/compras por cliente (solo lectura), para el reporte.
+        public List<Proyecto_Polleria.Models.temp.VentaClienteTemp> GetVentasPorCliente()
+        {
+            return repository.GetVentasPorCliente();
+        }
         public Cliente GetById(string cc)
         {
             return repository.GetById(cc);

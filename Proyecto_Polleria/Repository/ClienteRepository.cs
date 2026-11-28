@@ -1,6 +1,7 @@
 ﻿using Dapper;
 using Proyecto_Polleria.Data;
 using Proyecto_Polleria.Models;
+using Proyecto_Polleria.Models.temp;
 
 namespace Proyecto_Polleria.Repository
 {
@@ -53,6 +54,33 @@ namespace Proyecto_Polleria.Repository
                 var sql = "DELETE FROM cliente WHERE cc = @cc";
                 return conn.Execute(sql, new { cc });
 
+            }
+        }
+
+        // Solo lectura: ventas/compras del cliente (un renglon por pedido/plato).
+        // Fuente: movimientos de ventas (servicio + pedido + plato), uniendo
+        // catalogos tipo_servicio y proceso. No altera ninguna logica existente.
+        public List<VentaClienteTemp> GetVentasPorCliente()
+        {
+            using (var conn = db.GetConnection())
+            {
+                conn.Open();
+                var sql = @"SELECT  s.id_cliente       AS cc,
+                                    s.id               AS id_servicio,
+                                    s.hora_ingreso     AS hora_ingreso,
+                                    s.id_mesa          AS id_mesa,
+                                    ts.tipo            AS tipo_servicio,
+                                    pl.nombre          AS plato,
+                                    p.precio           AS precio,
+                                    pr.descripcion     AS estado,
+                                    p.novedad          AS novedad
+                            FROM pedido p
+                            INNER JOIN servicio s      ON p.id_servicio = s.id
+                            INNER JOIN plato pl        ON p.id_plato = pl.id
+                            LEFT  JOIN tipo_servicio ts ON s.id_tipo_servicio = ts.id
+                            LEFT  JOIN proceso pr      ON p.id_proceso = pr.id
+                            ORDER BY s.hora_ingreso DESC, s.id DESC";
+                return conn.Query<VentaClienteTemp>(sql).ToList();
             }
         }
     }
