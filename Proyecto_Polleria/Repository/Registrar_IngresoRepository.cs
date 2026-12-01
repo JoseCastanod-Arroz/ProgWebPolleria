@@ -146,10 +146,12 @@ namespace Proyecto_Polleria.Repository
             }
         }
 
-        // Servicios abiertos (sin salida) cuyos pedidos estan TODOS entregados
-        // (id_proceso = 2). Excluye servicios con pedidos en preparacion (1),
-        // en cola (3) o cancelados (4), y los que no tienen ningun pedido.
-        // Usado por "Registrar Salida": solo se cobran servicios ya entregados.
+        // Servicios abiertos (sin salida) listos para cobrar: todos sus pedidos
+        // NO cancelados estan entregados (id_proceso = 2). Los pedidos
+        // cancelados (id_proceso = 4) se ignoran. Excluye servicios con algun
+        // pedido en preparacion (1) o en cola (3), y los que no tienen ningun
+        // pedido entregado (p.ej. todos cancelados).
+        // Usado por "Registrar Salida".
         public List<Servicio> ServiciosEntregados()
         {
             using (var conn = db.GetConnection())
@@ -158,11 +160,14 @@ namespace Proyecto_Polleria.Repository
                 var sql = @"SELECT s.*
                             FROM servicio s
                             WHERE s.hora_salida IS NULL
-                              AND EXISTS (SELECT 1 FROM pedido p WHERE p.id_servicio = s.id)
+                              AND EXISTS (
+                                    SELECT 1 FROM pedido p
+                                    WHERE p.id_servicio = s.id AND p.id_proceso = 2
+                              )
                               AND NOT EXISTS (
                                     SELECT 1 FROM pedido p
                                     WHERE p.id_servicio = s.id
-                                      AND (p.id_proceso IS DISTINCT FROM 2)
+                                      AND p.id_proceso IN (1, 3)
                               )";
                 return conn.Query<Servicio>(sql).ToList();
             }
