@@ -1,5 +1,5 @@
 -- ============================================================================
---  seed.sql  -  Pobla MESAS, MESEROS y PLATOS en la base "progweb"
+--  seed.sql  -  Pobla MESAS, MESEROS, PLATOS e INGREDIENTES en la base "progweb"
 --  Proyecto_Polleria  (PostgreSQL)
 --
 --  Requiere el esquema ya creado (ver ddl.sql).
@@ -69,11 +69,28 @@ INSERT INTO plato (id, nombre, precio, descripcion) VALUES
     (10, 'Gaseosa 1.5 L',          7000, 'Bebida para compartir')
 ON CONFLICT (id) DO NOTHING;
 
+-- ----------------------------------------------------------------------------
+-- INGREDIENTES (10)  -  id explicito, unidad de medida variada.
+-- ----------------------------------------------------------------------------
+INSERT INTO ingrediente (id, nombre, descripcion, unidad_medida) VALUES
+    (1,  'Pollo',    'Pollo entero fresco', 'kg'),
+    (2,  'Papa',     'Papa criolla',        'kg'),
+    (3,  'Arroz',    'Arroz blanco',        'kg'),
+    (4,  'Aceite',   'Aceite vegetal',      'litro'),
+    (5,  'Sal',      'Sal refinada',        'kg'),
+    (6,  'Yuca',     'Yuca fresca',         'kg'),
+    (7,  'Plátano',  'Plátano verde',       'unidad'),
+    (8,  'Gaseosa',  'Gaseosa 1.5 L',       'unidad'),
+    (9,  'Ensalada', 'Mezcla de verduras',  'kg'),
+    (10, 'Salsa',    'Salsa de la casa',    'litro')
+ON CONFLICT (id) DO NOTHING;
+
 COMMIT;
 
 -- ============================================================================
 --  Verificacion rapida (opcional):
 --    SELECT 'mesa',   COUNT(*) FROM mesa
---    UNION ALL SELECT 'mesero', COUNT(*) FROM agente_servicio WHERE id_rol = 1
---    UNION ALL SELECT 'plato',  COUNT(*) FROM plato;
+--    UNION ALL SELECT 'mesero',      COUNT(*) FROM agente_servicio WHERE id_rol = 1
+--    UNION ALL SELECT 'plato',       COUNT(*) FROM plato
+--    UNION ALL SELECT 'ingrediente', COUNT(*) FROM ingrediente;
 -- ============================================================================
