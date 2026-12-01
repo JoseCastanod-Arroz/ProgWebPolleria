@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Proyecto_Polleria.Models;
 using Proyecto_Polleria.Models.temp;
 using Proyecto_Polleria.Services;
@@ -12,16 +13,24 @@ namespace Proyecto_Polleria.Controllers
         private static Movimiento_CompraTemp mct = new Movimiento_CompraTemp();
         private readonly InventarioService _service1;
         private readonly Movimiento_CompraService _service2;
+        private readonly ProveedorService _proveedorService;
 
-        public Gestion_Movimiento_CompraController(InventarioService service1, Movimiento_CompraService service2)
+        public Gestion_Movimiento_CompraController(InventarioService service1, Movimiento_CompraService service2, ProveedorService proveedorService)
         {
             _service1 = service1;
             _service2 = service2;
+            _proveedorService = proveedorService;
+        }
+
+        private void CargarProveedores()
+        {
+            ViewBag.Proveedores = new SelectList(_proveedorService.GetAll(), "nit", "nombre");
         }
         [HttpGet]
         public IActionResult Registrar() {
             mct.ingredientes = _service1.GetAllIngredientes();
             mct.Estado = false;
+            CargarProveedores();
             return View(mct); 
         }
         [HttpPost]
@@ -30,6 +39,7 @@ namespace Proyecto_Polleria.Controllers
             mct.mc = nuevo.mc;
             mct.ingredientes = _service1.GetAllIngredientes();
             mct.Estado = true;
+            CargarProveedores();
             return View(mct);
         }
 
@@ -43,6 +53,7 @@ namespace Proyecto_Polleria.Controllers
             inv.nombre_ingrediente = nombre;
             mct.pedidos.Add(inv);
             mct.ingredientes = _service1.GetAllIngredientes();
+            CargarProveedores();
             return View("Registrar", mct);
         }
         [HttpPost]
