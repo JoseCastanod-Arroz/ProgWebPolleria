@@ -1,7 +1,22 @@
 @model List<Inventario>
 @{
-    var ingresos = Model?.Where(m => m.id_tipo_movimiento == 1).ToList() ?? new List<Inventario>();
-    var salidas = Model?.Where(m => m.id_tipo_movimiento == 2).ToList() ?? new List<Inventario>();
+    var movimientos = Model ?? new List<Inventario>();
+    var ingresos = movimientos.Where(m => m.id_tipo_movimiento == 1).ToList();
+    var salidas = movimientos.Where(m => m.id_tipo_movimiento == 2).ToList();
+
+    // Stock actual por ingrediente = suma de ingresos (tipo 1) - suma de salidas (tipo 2).
+    // Solo se muestran los ingredientes con existencia distinta de cero.
+    var stock = movimientos
+        .GroupBy(m => new { m.id_ingrediente, m.nombre_ingrediente })
+        .Select(g => new
+        {
+            Ingrediente = g.Key.nombre_ingrediente,
+            Existencia = g.Where(x => x.id_tipo_movimiento == 1).Sum(x => x.cantidad)
+                       - g.Where(x => x.id_tipo_movimiento == 2).Sum(x => x.cantidad)
+        })
+        .Where(x => x.Existencia != 0)
+        .OrderBy(x => x.Ingrediente)
+        .ToList();
 }
 
 <div class="container-fluid">
@@ -109,6 +124,35 @@
                     </table>
                 </div>
             </div>
+
+            <!-- Stock actual por ingrediente (existencia distinta de cero) -->
+            <h4 class="mt-4 mb-3">Existencias actuales</h4>
+            <table class="table table-striped table-bordered">
+                <thead>
+                    <tr>
+                        <th>Ingrediente</th>
+                        <th>Existencia (ingresos - salidas)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (stock.Any())
+                    {
+                        foreach (var item in stock)
+                        {
+                            <tr>
+                                <td>@item.Ingrediente</td>
+                                <td>@item.Existencia.ToString("N2")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="2" class="text-center">No hay productos con existencia.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
