@@ -80,6 +80,13 @@
         </nav>
 
         <div>
+            @if (ViewBag.mensaje != null)
+            {
+                <div class="alert alert-warning" role="alert">
+                    @ViewBag.mensaje
+                    <a asp-controller="Gestion_cliente" asp-action="Registrar" class="alert-link">Registrar cliente</a>
+                </div>
+            }
             <form asp-controller="Gestion_Movimiento_Venta" asp-action="Registrar_Ingreso" method="post">
                 <fieldset>
                     <legend>Registrar Servicio / Pedido</legend>

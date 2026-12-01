@@ -15,8 +15,9 @@ namespace Proyecto_Polleria.Controllers
         public readonly ProcesoService procesoService;
         public readonly PlatoService platoService;
         public readonly PedidoService pedidoService;
+        public readonly ClienteService clienteService;
 
-        public Gestion_Movimiento_VentaController(MesaService mesaService, TrabajadorService trabajadorService, Registrar_IngresoService ris, ProcesoService procesoService, PlatoService platoService, PedidoService pedidoService)
+        public Gestion_Movimiento_VentaController(MesaService mesaService, TrabajadorService trabajadorService, Registrar_IngresoService ris, ProcesoService procesoService, PlatoService platoService, PedidoService pedidoService, ClienteService clienteService)
         {
             this.servicioService = ris;
             this.mesaService = mesaService;
@@ -24,22 +25,32 @@ namespace Proyecto_Polleria.Controllers
             this.procesoService = procesoService;
             this.platoService = platoService;
             this.pedidoService = pedidoService;
+            this.clienteService = clienteService;
+        }
+
+        private void CargarListasIngreso()
+        {
+            ViewBag.Mesas = new SelectList(mesaService.MesaLibres(), "id", "DescripcionMesa");
+            ViewBag.Meseros = new SelectList(trabajadorService.GetAllMesero(), "cc", "nombre");
         }
 
         [HttpGet]
         public IActionResult Registrar_Ingreso()
         {
-            List<Mesa> mesas = mesaService.MesaLibres();
-            List<Trabajador> meseros = trabajadorService.GetAllMesero();
-            ViewBag.Mesas = mesas;
-            ViewBag.Meseros = meseros;
-            ViewBag.Mesas = new SelectList(mesas, "id", "DescripcionMesa");
-            ViewBag.Meseros = new SelectList(meseros, "cc", "nombre");
+            CargarListasIngreso();
             return View();
         }
         [HttpPost]
         public IActionResult Registrar_Ingreso(Registrar_IngresoTemp tmp)
         {
+            // Validar que el cliente exista antes de crear el servicio (FK id_cliente).
+            if (string.IsNullOrWhiteSpace(tmp.id_cliente) || clienteService.GetById(tmp.id_cliente) == null)
+            {
+                CargarListasIngreso();
+                ViewBag.mensaje = $"El cliente con cédula '{tmp.id_cliente}' no está registrado. Regístrelo primero en el módulo de Clientes.";
+                return View(tmp);
+            }
+
             Servicio servicio = new Servicio();
             servicio.id_mesa = tmp.id_mesa;
             servicio.id_agenteservicio = tmp.id_agentesevicio;

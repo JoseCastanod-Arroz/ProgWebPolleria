@@ -1,5 +1,6 @@
 -- ============================================================================
---  seed.sql  -  Pobla MESAS, MESEROS, PLATOS e INGREDIENTES en la base "progweb"
+--  seed.sql  -  Pobla CATALOGOS (rol, tipo_servicio, metodo_pago, tipo_movimiento,
+--  proceso), MESAS, MESEROS, COCINEROS, PLATOS e INGREDIENTES en la base "progweb"
 --  Proyecto_Polleria  (PostgreSQL)
 --
 --  Requiere el esquema ya creado (ver ddl.sql).
@@ -15,10 +16,39 @@
 BEGIN;
 
 -- ----------------------------------------------------------------------------
--- ROL requerido (Mesero = 1). Necesario para la FK de agente_servicio.id_rol.
+-- CATALOGOS  -  requeridos por las FKs de servicio, compra, pedido, etc.
+--   El modulo de ingreso inserta servicios con id_tipo_servicio = 1 fijo,
+--   asi que 'tipo_servicio' DEBE tener al menos la fila 1.
 -- ----------------------------------------------------------------------------
 INSERT INTO rol (id, nombre) VALUES
-    (1, 'Mesero')
+    (1, 'Mesero'),
+    (2, 'Domiciliario'),
+    (3, 'Cocinero')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO tipo_servicio (id, tipo) VALUES
+    (1, 'Consumo en el local'),
+    (2, 'Para llevar'),
+    (3, 'Domicilio')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO metodo_pago (id, metodo) VALUES
+    (1, 'Efectivo'),
+    (2, 'Tarjeta débito'),
+    (3, 'Tarjeta crédito'),
+    (4, 'Transferencia')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO tipo_movimiento (id, descripcion) VALUES
+    (1, 'Ingreso'),
+    (2, 'Salida')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO proceso (id, descripcion) VALUES
+    (1, 'En preparación'),
+    (2, 'Entregado'),
+    (3, 'En cola'),
+    (4, 'Cancelado')
 ON CONFLICT (id) DO NOTHING;
 
 -- ----------------------------------------------------------------------------
@@ -51,6 +81,22 @@ INSERT INTO agente_servicio (cc, nombre, telefono, direccion, salario, id_rol) V
     ('3008', 'Carolina Soto',  '3203334408', 'Transversal 8 # 9-47',  1320000, 1),
     ('3009', 'Iván Mesa',      '3203334409', 'Transversal 9 # 10-48', 1340000, 1),
     ('3010', 'Paula Franco',   '3203334410', 'Transversal 10 # 11-49',1340000, 1)
+ON CONFLICT (cc) DO NOTHING;
+
+-- ----------------------------------------------------------------------------
+-- COCINEROS (10)  -  tabla cocinero (empleados de cocina).
+-- ----------------------------------------------------------------------------
+INSERT INTO cocinero (cc, nombre, telefono, direccion, salario) VALUES
+    ('2001', 'Rosa Jiménez',   '3102223301', 'Diagonal 1 # 2-30',  1500000),
+    ('2002', 'Mario Peña',     '3102223302', 'Diagonal 2 # 3-31',  1520000),
+    ('2003', 'Elena Díaz',     '3102223303', 'Diagonal 3 # 4-32',  1480000),
+    ('2004', 'Oscar Mejía',    '3102223304', 'Diagonal 4 # 5-33',  1550000),
+    ('2005', 'Patricia Rojas', '3102223305', 'Diagonal 5 # 6-34',  1500000),
+    ('2006', 'Hernán Ortiz',   '3102223306', 'Diagonal 6 # 7-35',  1600000),
+    ('2007', 'Lucía Moreno',   '3102223307', 'Diagonal 7 # 8-36',  1450000),
+    ('2008', 'Raúl Guerrero',  '3102223308', 'Diagonal 8 # 9-37',  1530000),
+    ('2009', 'Beatriz Niño',   '3102223309', 'Diagonal 9 # 10-38', 1510000),
+    ('2010', 'Julio Acosta',   '3102223310', 'Diagonal 10 # 11-39',1490000)
 ON CONFLICT (cc) DO NOTHING;
 
 -- ----------------------------------------------------------------------------
@@ -91,6 +137,7 @@ COMMIT;
 --  Verificacion rapida (opcional):
 --    SELECT 'mesa',   COUNT(*) FROM mesa
 --    UNION ALL SELECT 'mesero',      COUNT(*) FROM agente_servicio WHERE id_rol = 1
+--    UNION ALL SELECT 'cocinero',    COUNT(*) FROM cocinero
 --    UNION ALL SELECT 'plato',       COUNT(*) FROM plato
 --    UNION ALL SELECT 'ingrediente', COUNT(*) FROM ingrediente;
 -- ============================================================================
