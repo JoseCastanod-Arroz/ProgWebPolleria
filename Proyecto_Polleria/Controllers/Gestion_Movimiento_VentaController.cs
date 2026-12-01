@@ -87,8 +87,8 @@ namespace Proyecto_Polleria.Controllers
         [HttpGet]
         public IActionResult Registrar_Salida()
         {
-            Servicio servicio = new Servicio();
-            List<Servicio> servicios = servicioService.ServciciosActivos();
+            // Solo servicios cuyos pedidos esten todos entregados (proceso 2).
+            List<Servicio> servicios = servicioService.ServiciosEntregados();
             ViewBag.Servicios = new SelectList(servicios, "id", "DescripcionServicio");
             return View();
         }
@@ -96,7 +96,7 @@ namespace Proyecto_Polleria.Controllers
         public IActionResult Registrar_Salida(Servicio ser)
         {
             ViewBag.TotalServicio = servicioService.TotalPedido(ser.id);
-            List<Servicio> servicios = servicioService.ServciciosActivos();
+            List<Servicio> servicios = servicioService.ServiciosEntregados();
             ViewBag.Servicios = new SelectList(servicios, "id", "DescripcionServicio");
             return View(ser);
         }

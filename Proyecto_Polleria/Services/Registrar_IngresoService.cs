@@ -78,5 +78,9 @@ namespace Proyecto_Polleria.Services
         {
             return repository.ServciciosActivos();
         }
+        public List<Servicio> ServiciosEntregados()
+        {
+            return repository.ServiciosEntregados();
+        }
     }
 }
